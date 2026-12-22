@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6852783d57c3db6aabc87c8f2e5820b0f726d771350a484c5daf9962456c1e87 -->
+<!-- phil-dev source-sha256=abdb27d61563af8114ea157c4a271a1c0f1eaaaa237785746902df98e09977d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/elections-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-12-22
+
+### Sécurité
+
+- Exige `phil/poll-bundle` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 
