@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abdb27d61563af8114ea157c4a271a1c0f1eaaaa237785746902df98e09977d4 -->
+<!-- phil-dev source-sha256=30dae98fc5b62ca2b74df5b56dd1be56b135729ba782d166b4ff497bcba70996 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/elections-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-26
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `ElectionsPrivacy` se joint aux demandes d'une
+  personne : l'export des élections qu'elle a créées, de ses candidatures et de ses décisions, et leur effacement.
+  `ElectionMaintenance::export()` donne les mêmes données à une application qui ne l'a pas.
+
+### Modifié
+
+- **Rupture** : `ElectionRepository` liste ce qu'un membre a fait, par `createdBy()`, `candidaciesOf()` et
+  `decidedBy()` : votre propre stockage réalise les trois.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+
+### Corrigé
+
+- Plusieurs candidats d'une même élection peuvent être oubliés : chaque candidature passe à un remplaçant à elle, le
+  remplaçant suivi de l'identifiant de la candidature. Le deuxième effacement échouait sur la clé unique des
+  candidatures, à chaque nouvel essai.
+- Un membre qui envoie son bulletin deux fois apprend toujours qu'il a voté, par `AlreadyVoted` : `Ballots::vote()`
+  disait le scrutin fermé quand le deuxième clic arrivait après la fermeture, ou les choix invalides quand ils l'étaient.
 
 ## 0.1.1-alpha - 2026-12-22
 

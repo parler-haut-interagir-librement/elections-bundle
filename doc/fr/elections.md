@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=550a9c109695c7f11d2f9724513d5d55fe4bd4a8a52f751b569db8bc0059d869 -->
+<!-- phil-dev source-sha256=aec9522ebe868d43a5c15086c2aca9d222476eae30edff246c6caeb3335f6b98 -->
 # Mener une élection
 
 ## Les phases
@@ -86,6 +86,18 @@ du dépouillement quand deux candidats sont à égalité à chaque tour.
 nominatif. `hasVoted()` et `turnout()` lisent la participation. Un classement qui nomme une candidature absente du
 bulletin, ou la même deux fois, est refusé par `InvalidBallot` de phil/poll ; un second bulletin, par `AlreadyVoted`.
 
+Un électeur qui clique deux fois reçoit `AlreadyVoted` quoi que contienne le deuxième formulaire, et même une fois le
+scrutin fermé. Lui dire que son vote a été pris en compte et que rien n'a été ajouté, sans montrer son choix ; le reçu d'un
+bulletin anonyme a été donné avec la première réponse et ne peut pas l'être de nouveau :
+
+```php
+try {
+    $receipt = $ballots->vote($member, $electionId, $choices)->receipt;
+} catch (AlreadyVoted) {
+    return $this->render('election/already_voted.html.twig');
+}
+```
+
 ## L'acclamation
 
 Quand le scrutin s'ouvrirait avec pas plus de candidats en lice que de sièges, il n'y a rien à dépouiller : les
@@ -147,11 +159,19 @@ a perdu est supprimé, et les candidatures qu'il a éliminées restent en lice.
 Chaque changement diffuse un événement qui ne porte que des identifiants ; voir
 [Points d'extension](extension-points.md#les-événements).
 
-## L'effacement
+## L'export et l'effacement
+
+`ElectionMaintenance::export()` donne ce que les élections gardent d'un membre : les élections qu'il a créées, ses
+candidatures avec leurs déclarations et leurs réponses, et les décisions qu'il a prises, sans nommer le candidat visé
+par une décision.
 
 `ElectionMaintenance::forget()` oublie un membre effacé : les élections qu'il a créées passent au remplaçant ; ses
 candidatures lui passent aussi, sous son nom, sans leurs déclarations ni leurs réponses, en gardant leur état, pour
-qu'un résultat publié tienne toujours ; les décisions qu'il a prises nomment le remplaçant dans les journaux. Les
-bulletins restent dans phil/poll-bundle : un bulletin anonyme ne nomme pas d'électeur, et l'application efface un
-bulletin nominatif par le bundle de sondages. Le nom sous lequel un candidat s'est présenté reste l'étiquette de
-l'option du sondage.
+qu'un résultat publié tienne toujours. Une élection garde une candidature par membre : chaque candidat effacé est nommé
+par le remplaçant suivi de l'identifiant de la candidature, `deleted-member-01JDRZ0000000000000000001A`. Les décisions
+qu'il a prises nomment le remplaçant dans les journaux. Les bulletins restent dans phil/poll-bundle : un bulletin
+anonyme ne nomme pas d'électeur, et l'application efface un bulletin nominatif par le bundle de sondages. Le nom sous
+lequel un candidat s'est présenté reste l'étiquette de l'option du sondage.
+
+Quand phil/privacy-bundle est installé, `ElectionsPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
+personne, comme module `elections`, sans rien configurer.
